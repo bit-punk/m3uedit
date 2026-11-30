@@ -11,7 +11,7 @@
                 <Text styleClass="text-id">m3uedit</Text>
                 <Text fx:id="versionText"/>
                 <Text fx:id="buildTimeText"/>
-                <Hyperlink text="%about.license">https://opensource.org/license/mit/</Hyperlink>
+                <Hyperlink fx:id="licenseLink" text="%about.license" onAction="#handleLicenseAction"/>
             </VBox>
         </TextFlow>
     </content>
