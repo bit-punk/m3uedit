@@ -42,9 +42,17 @@ to be installed:
 | Windows  | `m3uedit-<version>-windows.zip`  | `m3uedit\m3uedit.exe`                   |
 | macOS    | `m3uedit-<version>-macos.tar.gz` | `m3uedit.app` (built for Apple Silicon) |
 
-The applications are not signed: Windows asks for confirmation on the first start ("More info" &rarr; "Run anyway"),
-on macOS open the application via the context menu ("Open") or remove the quarantine flag using
-`xattr -dr com.apple.quarantine m3uedit.app`.
+### First start
+
+The applications are not signed yet, so Windows and macOS warn about an unknown app on the first start:
+
+* **Windows:** Microsoft Defender SmartScreen shows "Windows protected your PC" ("Der Computer wurde durch Windows
+  geschützt") and only offers "Don't run". Click "More info" ("Weitere Informationen"), the publisher is shown as
+  "Unknown publisher", then "Run anyway" ("Trotzdem ausführen"). Windows remembers the decision for this `m3uedit.exe`.
+* **macOS:** the app "cannot be opened because Apple cannot check it for malicious software". Close the message,
+  open System Settings &rarr; Privacy & Security and click "Open Anyway" next to the note about m3uedit (on macOS 14
+  and earlier opening the app via its context menu ("Open") is enough). Alternatively remove the quarantine flag
+  using `xattr -dr com.apple.quarantine m3uedit.app`.
 
 ## Getting started
 
