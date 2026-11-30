@@ -23,6 +23,7 @@ public class ExternalPlayer {
     private static final String CONFIG_RESOURCE = "player/external_player.yaml";
 
     private final YamlConfigManager<ExternalPlayerConfig> configManager;
+    private final VlcLocator vlcLocator = new VlcLocator();
 
     public ExternalPlayer() {
         this(new YamlConfigManager<>(getConfigPath(), CONFIG_RESOURCE,
@@ -54,6 +55,8 @@ public class ExternalPlayer {
     public void play(Entry entry) throws IOException {
         // reload on every call so changes to the config file take effect without restart
         List<String> command = buildCommand(configManager.loadConfig(), entry);
+        // vlc is not found via the PATH on Windows and macOS, the installed one is used then
+        command.set(0, vlcLocator.resolve(command.getFirst()));
         log.info("starting external player: {}", command);
         new ProcessBuilder(command)
                 .redirectOutput(ProcessBuilder.Redirect.DISCARD)
