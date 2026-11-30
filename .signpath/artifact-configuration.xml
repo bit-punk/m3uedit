@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The artifact configuration of the SignPath project "m3uedit" (copy it there when it changes, see
+  docs/development.md: "Signing the Windows application").
+
+  The release workflow uploads the jpackage application image (m3uedit-app/target/dist), GitHub wraps it in a zip.
+  Only the launcher built by jpackage for m3uedit is signed: the Java runtime (m3uedit/runtime/) is a build of another
+  project (Eclipse Temurin) and must not be signed with the certificate of the SignPath Foundation.
+  jpackage writes the name (m3uedit) and the version of the release into the version information of the launcher;
+  the release workflow passes the version as parameter, so a launcher of another build is refused.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true"/>
+  </parameters>
+  <zip-file>
+    <pe-file path="m3uedit/m3uedit.exe" product-name="m3uedit" product-version="${version}">
+      <authenticode-sign/>
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

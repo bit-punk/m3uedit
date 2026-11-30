@@ -20,6 +20,7 @@ plugin.
   * [Theme](#theme)
 * [Versions and releases](#versions-and-releases)
   * [The plugin API on Maven Central](#the-plugin-api-on-maven-central)
+  * [Signing the Windows application](#signing-the-windows-application)
 * [Links](#links)
 
 ## Building
@@ -265,6 +266,42 @@ with a warning. Changes of meaning are not found by the check, see the rules in
 
 After a release, the pull request raising the `revision` also sets `m3uedit.version` of the template to the release
 just published, so the template in the repository builds against a published API.
+
+### Signing the Windows application
+
+The Windows application is signed by the [SignPath Foundation](https://signpath.org) (free code signing for open
+source projects, the publisher shown by Windows is "SignPath Foundation"); the conditions and the team are listed in
+the [code signing policy](../README.md#code-signing-policy) of the README, which has to stay on the home page and be
+linked from the releases. macOS is not covered by it.
+
+The job `package` of the release workflow uploads the application image of Windows as artifact of the run, submits a
+signing request for it to SignPath and waits up to one hour until it has been approved and signed; the signed image
+is then zipped and attached to the release instead of the unsigned one. Only `m3uedit/m3uedit.exe` is signed, not the
+bundled Java runtime ([`.signpath/artifact-configuration.xml`](../.signpath/artifact-configuration.xml), which also
+checks that the version information of the exe is `m3uedit` in the version of the release).
+
+**Releasing:** after publishing the release, approve the signing request in SignPath (link in the e-mail of SignPath
+and in the log of the step "Sign the Windows application") within the hour, otherwise the Windows job fails and has
+to be re-run.
+
+Setting it up (once, after SignPath has accepted the project):
+
+1. In SignPath, check the project `m3uedit`: the trusted build system "GitHub.com" is linked, the signing policy
+   `release-signing` has the origin verification of the repository (releases are built from their tags `v*`), and its
+   artifact configuration is the one of `.signpath/artifact-configuration.xml` (copy it there whenever the file
+   changes).
+2. Create an API token of a SignPath user with the submitter role of `release-signing`.
+3. In the repository (Settings → Secrets and variables → Actions):
+
+| Kind | Name | Content |
+|---|---|---|
+| Secret | `SIGNPATH_API_TOKEN` | the API token of step 2 |
+| Variable | `SIGNPATH_ORGANIZATION_ID` | the id of the organization in SignPath |
+
+As long as the variable `SIGNPATH_ORGANIZATION_ID` is not set, the release workflow skips signing and attaches the
+unsigned Windows application. Once the first signed release is out, update [First start](../README.md#first-start)
+and the template of `.github/release-drafter.yml` (SmartScreen may still warn about the signed application until it
+has gained reputation).
 
 ## Links
 

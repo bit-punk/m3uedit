@@ -25,6 +25,8 @@ jobs:
     permissions:
       # to attach the archives to the release
       contents: write
+      # SignPath downloads the unsigned Windows application from the artifacts of this run
+      actions: read
     steps:
       - uses: actions/checkout@v7
       - name: Set up JDK 25
@@ -52,6 +54,37 @@ jobs:
           else
             ./mvnw package
           fi
+      # Signing of the Windows application by the SignPath Foundation (docs/development.md: "Signing the Windows
+      # application"); skipped as long as the variable SIGNPATH_ORGANIZATION_ID of the repository is not set.
+      - name: Upload the unsigned Windows application for signing
+        id: upload-unsigned
+        if: runner.os == 'Windows' && vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: m3uedit-windows-unsigned
+          path: m3uedit-app/target/dist
+      - name: Sign the Windows application
+        if: runner.os == 'Windows' && vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: m3uedit
+          signing-policy-slug: release-signing
+          github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+          # the approver has to approve the signing request in SignPath while the job waits
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: m3uedit-app/target/dist-signed
+          # checked against the version information of m3uedit.exe (.signpath/artifact-configuration.xml)
+          parameters: |
+            version: "${{ steps.version.outputs.version }}"
+      - name: Use the signed Windows application
+        if: runner.os == 'Windows' && vars.SIGNPATH_ORGANIZATION_ID != ''
+        shell: bash
+        run: |
+          rm -rf m3uedit-app/target/dist
+          mv m3uedit-app/target/dist-signed m3uedit-app/target/dist
       - name: Archive the application image
         shell: bash
         run: |
