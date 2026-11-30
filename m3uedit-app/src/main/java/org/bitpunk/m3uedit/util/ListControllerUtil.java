@@ -7,6 +7,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.Region;
 import javafx.scene.shape.SVGPath;
 import org.bitpunk.m3uedit.api.NamedItem;
 import org.bitpunk.m3uedit.i18n.Messages;
@@ -83,6 +84,8 @@ public class ListControllerUtil {
             alert.setContentText(Messages.get("player.error.content", String.valueOf(e.getMessage()),
                     ExternalPlayer.getConfigPath()));
             alert.setResizable(true);
+            // the whole text is shown instead of cutting it off after the first lines
+            alert.getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
             alert.showAndWait();
         }
     }
