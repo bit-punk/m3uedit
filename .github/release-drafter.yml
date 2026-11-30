@@ -54,7 +54,14 @@ autolabeler:
   - labels: [ 'chore' ]
     branch:
       - '/^(chore|cleanup)\/.+/'
+# the hint on the first start is shown where the applications are downloaded (README.md: "First start")
 template: |
   ## Changes
 
   $CHANGES
+
+  ## Download
+
+  The archives below contain the application including a Java runtime. They are not signed yet, so on the first start
+  **Windows** shows "Windows protected your PC": click "More info", then "Run anyway". On **macOS** open System
+  Settings → Privacy & Security and click "Open Anyway". Details: [First start](https://github.com/bit-punk/m3uedit#first-start)
