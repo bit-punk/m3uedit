@@ -24,6 +24,10 @@
              compatible with it. Raising PluginApi.VERSION (an incompatible change) sets it to the coming release, as
              there is nothing to be compatible with yet; see "Compatibility" in docs/plugins.md -->
         <plugin-api.baseline>1.3.0</plugin-api.baseline>
+        <!-- profile central: the dry run (workflow central-dry-run.yml) only uploads and validates the deployment,
+             -Dcentral.autoPublish=false -Dcentral.waitUntil=validated -->
+        <central.autoPublish>true</central.autoPublish>
+        <central.waitUntil>published</central.waitUntil>
     </properties>
 
     <dependencies>
@@ -141,8 +145,8 @@
                         <extensions>true</extensions>
                         <configuration>
                             <publishingServerId>central</publishingServerId>
-                            <autoPublish>true</autoPublish>
-                            <waitUntil>published</waitUntil>
+                            <autoPublish>${central.autoPublish}</autoPublish>
+                            <waitUntil>${central.waitUntil}</waitUntil>
                         </configuration>
                     </plugin>
                 </plugins>
