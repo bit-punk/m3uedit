@@ -11,15 +11,16 @@ import org.bitpunk.m3uedit.plugins.PluginDescriptor;
 import org.bitpunk.m3uedit.plugins.PluginJars;
 import org.bitpunk.m3uedit.plugins.PluginServices;
 import org.bitpunk.m3uedit.plugins.missing.MissingPlugin;
+import org.bitpunk.m3uedit.util.ErrorMessages;
 import org.bitpunk.m3uedit.util.HeadlessMode;
 import org.bitpunk.m3uedit.util.ProjectPersisterUtil;
 
+import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -35,13 +36,25 @@ public class CommandLineRunner {
 
     private final PrintStream out;
     private final PrintStream err;
-    private final Function<Path, DataModel> projectLoader;
+    private final ProjectLoader projectLoader;
 
-    public CommandLineRunner(PrintStream out, PrintStream err) {
-        this(out, err, ProjectPersisterUtil::loadProject);
+    /**
+     * Loads a project-file.
+     */
+    @FunctionalInterface
+    interface ProjectLoader {
+        /**
+         * @return the project, or null if it could not be loaded for a reason that has been logged
+         * @throws IOException or a {@link RuntimeException} (e.g. of Jackson) naming the reason
+         */
+        DataModel load(Path projectFile) throws IOException;
     }
 
-    CommandLineRunner(PrintStream out, PrintStream err, Function<Path, DataModel> projectLoader) {
+    public CommandLineRunner(PrintStream out, PrintStream err) {
+        this(out, err, ProjectPersisterUtil::readProject);
+    }
+
+    CommandLineRunner(PrintStream out, PrintStream err, ProjectLoader projectLoader) {
         this.out = out;
         this.err = err;
         this.projectLoader = projectLoader;
@@ -70,9 +83,17 @@ public class CommandLineRunner {
             err.printf("%s: project-file not found%n", projectFile);
             return USAGE;
         }
-        DataModel project = projectLoader.apply(projectFile);
+        DataModel project;
+        try {
+            project = projectLoader.load(projectFile);
+        } catch (IOException | RuntimeException e) {
+            // the stack trace only with --verbose
+            log.info("project-file {} could not be loaded", projectFile, e);
+            err.printf("%s: project-file could not be loaded: %s%n", projectFile, ErrorMessages.withCauses(e));
+            return USAGE;
+        }
         if (project == null) {
-            err.printf("%s: project-file could not be loaded, see the log for details%n", projectFile);
+            err.printf("%s: project-file could not be loaded (use --verbose for details)%n", projectFile);
             return USAGE;
         }
         String name = "%s (%s)".formatted(project.getName(), projectFile);
@@ -92,11 +113,12 @@ public class CommandLineRunner {
         }
         project.reloadInputs();
         List<String> inputErrors = project.getInputErrors();
-        inputErrors.forEach(error -> err.printf("%s: input could not be read: %s%n", name, error));
+        inputErrors.forEach(error ->
+                err.printf("%s: input could not be read: %s%n", name, ErrorMessages.oneLine(error)));
         // other problems, e.g. of enrichers, do not prevent writing the playlist
         if (!options.quiet()) {
             problems.stream().filter(problem -> inputErrors.stream().noneMatch(problem::contains))
-                    .forEach(problem -> err.printf("%s: warning: %s%n", name, problem));
+                    .forEach(problem -> printLines("%s: warning: ".formatted(name), problem));
         }
         int read = project.getPipelineResult().raw().size();
         int entries = project.getSortedEntryList().size();
@@ -128,12 +150,21 @@ public class CommandLineRunner {
         problems.clear();
         project.saveEntries();
         if (!problems.isEmpty()) {
-            problems.forEach(problem -> err.printf("%s: %s%n", name, problem));
+            problems.forEach(problem -> printLines(name + ": ", problem));
             return FAILED;
         }
         print(options, "%s: %d entries read, %d written to %d output(s)", name, read, entries,
                 project.getOutputs().size());
         return OK;
+    }
+
+    /**
+     * Prints a message of several lines (e.g. a heading and one line per output) to stderr, each line with the prefix,
+     * so a log of several runs tells to which project each line belongs.
+     */
+    private void printLines(String prefix, String message) {
+        message.strip().lines().map(String::strip).filter(line -> !line.isEmpty())
+                .forEach(line -> err.println(prefix + line));
     }
 
     private void print(CommandLineOptions options, String format, Object... args) {

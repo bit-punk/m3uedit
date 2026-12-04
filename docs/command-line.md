@@ -7,6 +7,7 @@ date.
 * [Options](#options)
 * [When the playlist is written](#when-the-playlist-is-written)
 * [Exit codes](#exit-codes)
+* [Errors](#errors)
 * [SFTP passwords](#sftp-passwords)
 * [The command on each platform](#the-command-on-each-platform)
 * [Example: a cron job](#example-a-cron-job)
@@ -53,6 +54,20 @@ without inputs, whose playlist has been created by hand, is written as it is.
 
 `0` all projects have been run and written, `1` a project could not be run or written, `2` wrong options or a
 project-file that could not be loaded. The result of each project is printed to stdout, errors to stderr.
+
+## Errors
+
+Errors are printed to stderr, each in one line starting with the project-file or the project, and with the reason,
+also with `--quiet`, so the output of a cron job alone tells what went wrong:
+
+```
+/storage/m3uedit/tv.m3uproj: project-file could not be loaded: Could not resolve type id 'org.example.RadioFilter' … at [Source: (BufferedReader); line: 21, column: 11]
+tv (/storage/m3uedit/tv.m3uproj): input could not be read: FritzBox (192.168.178.1): UnknownHostException: fritz.box
+tv (/storage/m3uedit/tv.m3uproj): not written, 1 input(s) could not be read (use --ignore-input-errors to write anyway)
+```
+
+Lines starting with `m3uedit: ERROR` come from the log of m3uedit: also in one line, with the reason, but without
+stack trace. `--verbose` prints the whole log including the stack traces, e.g. for a bug report.
 
 ## SFTP passwords
 

@@ -74,7 +74,7 @@ public class UncaughtExceptionHandler implements Thread.UncaughtExceptionHandler
         return message == null || message.isBlank() ? cause.getClass().getSimpleName() : message;
     }
 
-    private static Throwable rootOfWrappers(Throwable throwable) {
+    static Throwable rootOfWrappers(Throwable throwable) {
         Throwable current = throwable;
         while (current.getCause() != null && current.getCause() != current && isWrapper(current)) {
             current = current.getCause();

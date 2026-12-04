@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration debug="false" scan="false">
 
+    <!-- %reason: the reasons of an exception in one line, for the short pattern of the command-line mode -->
+    <conversionRule conversionWord="reason" class="org.bitpunk.m3uedit.util.ExceptionReasonConverter"/>
+
     <property name="detailedPattern" value="%d{ISO8601} [%t] %5p \(%C{1}:%L %M\) - %m%n"/>
 
     <!-- the command-line mode logs less, shorter and only to stderr (see Main) -->

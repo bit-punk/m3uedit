@@ -18,9 +18,9 @@ public class Main {
     static final String LOG_TARGET_PROPERTY = "m3uedit.log.target";
     static final String LOG_PATTERN_PROPERTY = "m3uedit.log.pattern";
     /**
-     * Errors in one line without stack trace, the run itself reports what went wrong.
+     * Errors in one line with the reasons of their exceptions, but without stack trace ({@code --verbose} shows it).
      */
-    static final String SHORT_LOG_PATTERN = "m3uedit: %-5level %msg%n%nopex";
+    static final String SHORT_LOG_PATTERN = "m3uedit: %-5level %msg%reason%n";
 
     public static void main(String[] args) {
         if (args.length == 0) {
