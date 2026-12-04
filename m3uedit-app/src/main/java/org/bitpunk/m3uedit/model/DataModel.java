@@ -41,7 +41,7 @@ import org.bitpunk.m3uedit.api.Sorter;
 import org.bitpunk.m3uedit.plugins.PluginStates;
 import org.bitpunk.m3uedit.plugins.missing.MissingPlugin;
 import org.bitpunk.m3uedit.util.EntryMapper;
-import org.bitpunk.m3uedit.util.UncaughtExceptionHandler;
+import org.bitpunk.m3uedit.util.ErrorMessages;
 
 import java.io.BufferedOutputStream;
 import java.io.IOException;
@@ -887,7 +887,7 @@ public class DataModel {
                 errors.put(currentInput, e.getMessage());
             } catch (Exception e) {
                 log.error("Error reading input {} ({})", currentInput.getName(), currentInput.getSource(), e);
-                errors.put(currentInput, UncaughtExceptionHandler.describe(e));
+                errors.put(currentInput, ErrorMessages.withCauses(e));
             }
         }
         log.debug("{} raw entries loaded", loadedEntries.size());
@@ -959,7 +959,7 @@ public class DataModel {
                 files.add(new ExportFile(attachment.name(), attachment.suffix(), attachment.headerAttributes(), content));
             } catch (IOException | RuntimeException e) {
                 log.error("Error creating {}", attachment.name(), e);
-                errors.add("%s: %s".formatted(attachment.name(), UncaughtExceptionHandler.describe(e)));
+                errors.add("%s: %s".formatted(attachment.name(), ErrorMessages.withCauses(e)));
                 deleteQuietly(content);
             }
         }
@@ -985,7 +985,7 @@ public class DataModel {
                 output.write(export);
             } catch (RuntimeException e) {
                 log.error("Error writing to output {} ({})", output.getName(), output.getOutput(), e);
-                errors.add("%s: %s".formatted(output.getName(), UncaughtExceptionHandler.describe(e)));
+                errors.add("%s: %s".formatted(output.getName(), ErrorMessages.withCauses(e)));
             }
         }
     }

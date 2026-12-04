@@ -55,22 +55,37 @@ public class ProjectPersisterUtil {
         return DialogUtil.getOpenFilePath(projectFileDescription(), M3U_PROJECT_EXTENSION);
     }
 
+    /**
+     * @return the project of the project-file, or null if it could not be loaded (the reason is logged)
+     */
     public static DataModel loadProject(Path projectFilePath) {
-        DataModel dataModel = null;
-        if (projectFilePath != null) {
-            try (Reader reader = Files.newBufferedReader(projectFilePath, StandardCharsets.UTF_8)) {
-                dataModel = getMapper().readValue(reader, DataModel.class);
-            } catch (IOException | JacksonException e) {
-                log.error("Exception trying to load project-file: {}", projectFilePath, e);
-            }
+        if (projectFilePath == null) {
+            log.error("No project-file to load");
+            return null;
+        }
+        try {
+            return readProject(projectFilePath);
+        } catch (IOException | JacksonException e) {
+            log.error("Exception trying to load project-file: {}", projectFilePath, e);
+            return null;
+        }
+    }
+
+    /**
+     * @return the project of the project-file
+     * @throws IOException      if the file cannot be read, or contains no project or one without name
+     * @throws JacksonException if the file is not a valid project-file, e.g. with a plugin of another kind
+     */
+    public static DataModel readProject(Path projectFilePath) throws IOException {
+        DataModel dataModel;
+        try (Reader reader = Files.newBufferedReader(projectFilePath, StandardCharsets.UTF_8)) {
+            dataModel = getMapper().readValue(reader, DataModel.class);
         }
         if (dataModel == null) {
-            log.error("DataModel loaded from project-file was null");
-            return null;
+            throw new IOException("the project-file contains no project");
         }
         if (isEmpty(dataModel.getName())) {
-            log.error("DataModel loaded has an empty name: {}", dataModel);
-            return null;
+            throw new IOException("the project has no name");
         }
         dataModel.setProjectFile(projectFilePath.toAbsolutePath());
         return dataModel;

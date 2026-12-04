@@ -18,7 +18,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
-import java.util.function.Function;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -57,10 +56,10 @@ class CommandLineRunnerTest {
     }
 
     private int run(String... args) throws Exception {
-        return run(runner(ProjectPersisterUtil::loadProject), args);
+        return run(runner(ProjectPersisterUtil::readProject), args);
     }
 
-    private CommandLineRunner runner(Function<Path, DataModel> loader) {
+    private CommandLineRunner runner(CommandLineRunner.ProjectLoader loader) {
         return new CommandLineRunner(new PrintStream(out, true, StandardCharsets.UTF_8),
                 new PrintStream(err, true, StandardCharsets.UTF_8), loader);
     }
@@ -113,6 +112,8 @@ class CommandLineRunnerTest {
         assertThat(exitCode).isEqualTo(CommandLineRunner.FAILED);
         assertThat(output).hasContent("the last good playlist");
         assertThat(err()).contains("input could not be read", "missing.m3u", "not written, 1 input(s) could not be read");
+        // the kind of the error is named, the file alone would not tell what is wrong with it
+        assertThat(err()).contains("FileNotFoundException: ");
     }
 
     @Test
@@ -265,7 +266,48 @@ class CommandLineRunnerTest {
         Path broken = Files.writeString(dir.resolve("broken.m3uproj"), "---\nname: broken\noutputs:\n  - type: FileInput\n");
 
         assertThat(run("-r", broken.toString())).isEqualTo(CommandLineRunner.USAGE);
-        assertThat(err()).contains("project-file could not be loaded");
+        // the reason, without --verbose and in one line
+        assertThat(err()).contains("broken.m3uproj: project-file could not be loaded: ",
+                "FileInput is not a plugin of the kind Output", "line: ").doesNotContain("see the log");
+        assertThat(err().lines()).hasSize(1);
+    }
+
+    @Test
+    void testTheReasonOfAnInvalidProjectFileIsPrintedAlsoWhenQuiet() throws Exception {
+        Path invalid = Files.writeString(dir.resolve("invalid.m3uproj"), "---\nname: [unclosed\n");
+
+        assertThat(run("-q", "-r", invalid.toString())).isEqualTo(CommandLineRunner.USAGE);
+        assertThat(err()).startsWith(invalid + ": project-file could not be loaded: ").contains("line");
+        assertThat(err().lines()).hasSize(1);
+    }
+
+    @Test
+    void testAProjectWithoutNameIsReportedWithTheReason() throws Exception {
+        Path nameless = Files.writeString(dir.resolve("nameless.m3uproj"), "---\ninputs: []\n");
+
+        assertThat(run("-r", nameless.toString())).isEqualTo(CommandLineRunner.USAGE);
+        assertThat(err()).contains("project-file could not be loaded: the project has no name");
+    }
+
+    @Test
+    void testALoaderThatOnlyLoggedTheReasonPointsToVerbose() throws Exception {
+        Path file = Files.writeString(dir.resolve("logged.m3uproj"), "---\nname: logged\n");
+
+        assertThat(run(runner(path -> null), "-r", file.toString())).isEqualTo(CommandLineRunner.USAGE);
+        assertThat(err()).contains("project-file could not be loaded (use --verbose for details)");
+    }
+
+    @Test
+    void testAnOutputThatCannotBeWrittenIsReportedWithTheReason() throws Exception {
+        // the playlist is a file, so no file can be written below it
+        output = playlist.resolve("out.m3u");
+
+        assertThat(run("-q", "-r", project("demo", playlist).toString())).isEqualTo(CommandLineRunner.FAILED);
+        List<String> lines = err().lines().toList();
+        assertThat(lines).allSatisfy(line -> assertThat(line).startsWith("demo ("));
+        assertThat(lines).anySatisfy(line -> assertThat(line).contains("could not be written"));
+        assertThat(lines).hasSizeGreaterThan(1)
+                .anySatisfy(line -> assertThat(line).contains("File Output: ", "out.m3u"));
     }
 
     @Test
