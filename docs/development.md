@@ -269,10 +269,52 @@ just published, so the template in the repository builds against a published API
 
 ### Signing the Windows application
 
-The Windows application is signed by the [SignPath Foundation](https://signpath.org) (free code signing for open
-source projects, the publisher shown by Windows is "SignPath Foundation"); the conditions and the team are listed in
-the [code signing policy](../README.md#code-signing-policy) of the README, which has to stay on the home page and be
-linked from the releases. macOS is not covered by it.
+The releases are not signed yet ([#74](https://github.com/bit-punk/m3uedit/issues/74)). Signing the Windows
+application by the [SignPath Foundation](https://signpath.org) (free code signing for open source projects, the
+publisher shown by Windows is "SignPath Foundation") is prepared, but not applied for: the foundation accepts projects
+that already have some reputation. Other options, and why they were not chosen:
+
+* Microsoft Artifact Signing (formerly Trusted Signing): not available to individual developers in Germany.
+* Certum Open Source Code Signing (cloud certificate in SimplySign, about €69 a year): the 2FA of SimplySign has no
+  supported way of signing in a workflow, every release would be signed by hand on Windows.
+
+macOS needs a Developer ID of the Apple Developer Program (yearly fee) and is not covered by any of them.
+
+**Applying to SignPath:** the foundation requires a code signing policy on the home page of the project, linked from
+the releases. Before applying, add this section to the README (before *License*), link it in the list of
+documentation of the README and at the end of the template of `.github/release-drafter.yml`
+(`[Code signing policy](https://github.com/bit-punk/m3uedit#code-signing-policy)`):
+
+```markdown
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
+[SignPath Foundation](https://signpath.org)
+
+The Windows application (`m3uedit.exe` of `m3uedit-<version>-windows.zip`) is signed by the release workflow
+(`.github/workflows/release.yml`) from the sources of the release's tag, built on GitHub-hosted runners; libraries of
+other projects bundled with it, e.g. the Java runtime, are not signed with this certificate. Until the first signed
+release, the downloads are unsigned (see [First start](#first-start)).
+
+Team roles:
+
+* Committers and reviewers: [bit-punk](https://github.com/bit-punk)
+* Approvers: [bit-punk](https://github.com/bit-punk)
+
+Every change by someone else (pull request) is reviewed by a committer, and every signing request is approved by an
+approver.
+
+#### Privacy policy
+
+This program will not transfer any information to other networked systems unless specifically requested by the user
+or the person installing or operating it.
+
+m3uedit only connects to the servers the user has entered or chosen: the inputs of a project (playlist URLs, a
+FritzBox, SFTP servers, iptv-org), the EPG sources of the programme guide, the streams and channel logos of the
+playlists, and the outputs. No usage data is collected.
+```
+
+**How signing works once accepted:**
 
 The job `package` of the release workflow uploads the application image of Windows as artifact of the run, submits a
 signing request for it to SignPath and waits up to one hour until it has been approved and signed; the signed image
