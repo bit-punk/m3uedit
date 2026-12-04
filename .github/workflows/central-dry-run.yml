@@ -1,0 +1,78 @@
+name: Maven Central dry run
+
+# checks publishing the plugin API to Maven Central without publishing it: the secrets, the signature and the
+# validation of the deployment by Maven Central. A published version can never be replaced, so run this before the
+# first release, and whenever the secrets have changed
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version of the deployment (never published, dropped afterwards)
+        default: 0.0.0-dryrun
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the secrets
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          missing=()
+          for name in CENTRAL_USERNAME CENTRAL_PASSWORD GPG_PRIVATE_KEY GPG_PASSPHRASE; do
+            [ -n "${!name}" ] || missing+=("$name")
+          done
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::error::secrets not set: ${missing[*]} (see docs/development.md, The plugin API on Maven Central)"
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+      - name: Set up JDK 25
+        uses: actions/setup-java@v6
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+          cache: maven
+          # as in the job plugin-api of release.yml
+          server-id: central
+          server-username: CENTRAL_USERNAME
+          server-password: CENTRAL_PASSWORD
+          gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
+          gpg-passphrase: MAVEN_GPG_PASSPHRASE
+      - name: Upload and validate the plugin API
+        # signed jar, sources and Javadoc; Maven Central validates them, but they are not published
+        env:
+          MAVEN_ARGS: -B --no-transfer-progress -Drevision=${{ inputs.version }}
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          set -o pipefail
+          # the parent POM only locally: the published POM of the API has no parent (flatten plugin)
+          ./mvnw -pl m3uedit-plugin-api -am -DskipTests install
+          ./mvnw -Pcentral -pl m3uedit-plugin-api -DskipTests deploy \
+            -Dcentral.autoPublish=false -Dcentral.waitUntil=validated | tee deploy.log
+      - name: Drop the deployment
+        # the validated deployment is never published; if dropping fails, drop it in the Deployments of
+        # central.sonatype.com
+        if: always()
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+        run: |
+          id=$(grep -oE 'Deployment [0-9a-f-]{36}' deploy.log 2>/dev/null | head -1 | cut -d' ' -f2) || true
+          if [ -z "$id" ]; then
+            echo "no deployment uploaded, nothing to drop"
+            exit 0
+          fi
+          token=$(printf '%s:%s' "$CENTRAL_USERNAME" "$CENTRAL_PASSWORD" | base64 -w0)
+          curl -sSf -X DELETE -H "Authorization: Bearer $token" \
+            "https://central.sonatype.com/api/v1/publisher/deployment/$id"
+          echo "deployment $id dropped"

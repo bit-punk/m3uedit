@@ -255,6 +255,14 @@ It needs these secrets of the repository:
 Maven Central never deletes or replaces a version: a release that has been published cannot be published again with
 other content.
 
+**Dry run:** the workflow *Maven Central dry run* (`.github/workflows/central-dry-run.yml`, started by hand under
+*Actions*) checks all of this without publishing anything: it fails with the names of missing secrets, signs the API,
+uploads it with `autoPublish=false` and waits until Maven Central has validated the deployment (namespace, signature,
+POM, sources and Javadoc), then drops it again. Its version is `0.0.0-dryrun` by default, so even a deployment that was
+not dropped cannot get in the way of a release; if dropping fails, drop it under *Deployments* on
+[central.sonatype.com](https://central.sonatype.com). Run it before the first release and whenever the secrets have
+changed.
+
 **Compatibility of the API:** the build compares the API with the first release of the current `PluginApi.VERSION`
 (property `plugin-api.baseline` of `m3uedit-plugin-api/pom.xml`, [japicmp](https://siom79.github.io/japicmp/)) and
 fails on changes that are not binary or source compatible. Such a change is only made deliberately: it raises
