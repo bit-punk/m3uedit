@@ -73,38 +73,10 @@ The applications are not signed yet, so Windows and macOS warn about an unknown 
 * [Development](docs/development.md): building, the architecture, versions and releases
 * [Writing plugins](docs/plugins.md): plugins of your own against the published plugin API, from an empty project to
   an installed jar
-* [Code signing policy](#code-signing-policy): who signs the Windows application and the privacy policy
 
 ## Contributing
 
 Bug reports, ideas and pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Code signing policy
-
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
-[SignPath Foundation](https://signpath.org)
-
-The Windows application (`m3uedit.exe` of `m3uedit-<version>-windows.zip`) is signed by the release workflow
-(`.github/workflows/release.yml`) from the sources of the release's tag, built on GitHub-hosted runners; libraries of
-other projects bundled with it, e.g. the Java runtime, are not signed with this certificate. Signing has been applied
-for: until the first signed release, the downloads are unsigned (see [First start](#first-start)).
-
-Team roles:
-
-* Committers and reviewers: [bit-punk](https://github.com/bit-punk)
-* Approvers: [bit-punk](https://github.com/bit-punk)
-
-Every change by someone else (pull request) is reviewed by a committer, and every signing request is approved by an
-approver.
-
-### Privacy policy
-
-This program will not transfer any information to other networked systems unless specifically requested by the user
-or the person installing or operating it.
-
-m3uedit only connects to the servers the user has entered or chosen: the inputs of a project (playlist URLs, a
-FritzBox, SFTP servers, iptv-org), the EPG sources of the programme guide, the streams and channel logos of the
-playlists, and the outputs. No usage data is collected.
 
 ## License
 
