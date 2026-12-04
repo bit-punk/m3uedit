@@ -16,7 +16,7 @@ Security issues should not be reported in a public issue, see [SECURITY.md](SECU
    * `fix/<name>` for bug fixes
    * `chore/<name>` for maintenance, e.g. cleanups or build changes
 
-   The prefix labels the pull request automatically, which sorts it into the release notes.
+   The prefix tells the maintainer which label to give the pull request, which sorts it into the release notes.
 3. **Make your changes** and add tests for them. The tests are run by `./mvnw package` (JDK 25+ is needed); some of
    them show windows, so on a machine without display use `xvfb-run ./mvnw package`.
 4. **Push** the branch to your fork.
