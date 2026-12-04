@@ -70,6 +70,7 @@ The applications are not signed yet, so Windows and macOS warn about an unknown 
   programme guide, keyboard shortcuts
 * [Configuration](docs/configuration.md): the configuration dialog and the configuration files
 * [Command-line mode](docs/command-line.md): running projects without user interface, e.g. as a cron job
+  * [LibreELEC on a Raspberry Pi](docs/libreelec.md): updating the playlist of Kodi after each start
 * [Development](docs/development.md): building, the architecture, versions and releases
 * [Writing plugins](docs/plugins.md): plugins of your own against the published plugin API, from an empty project to
   an installed jar

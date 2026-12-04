@@ -10,6 +10,7 @@ date.
 * [SFTP passwords](#sftp-passwords)
 * [The command on each platform](#the-command-on-each-platform)
 * [Example: a cron job](#example-a-cron-job)
+* [Example: LibreELEC on a Raspberry Pi](#example-libreelec-on-a-raspberry-pi)
 
 ## Running a project
 
@@ -81,3 +82,8 @@ Updating the playlist every night at 4:00 (`crontab -e`):
 ```
 
 With `--quiet`, cron only sends a mail if something went wrong.
+
+## Example: LibreELEC on a Raspberry Pi
+
+Running the command-line mode on a media center, which serves the playlist itself, once after each start: a Java
+runtime of the right architecture, a script, a systemd service, see [LibreELEC on a Raspberry Pi](libreelec.md).
