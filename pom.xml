@@ -67,9 +67,9 @@
         <assertj-core.version>3.27.7</assertj-core.version>
         <maven-jar-plugin.version>3.5.1</maven-jar-plugin.version>
         <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
-        <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
+        <maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
         <javafx-maven-plugin.version>0.0.8</javafx-maven-plugin.version>
-        <jpackage-maven-plugin.version>1.8.0</jpackage-maven-plugin.version>
+        <jpackage-maven-plugin.version>1.9.0</jpackage-maven-plugin.version>
         <maven-resources-plugin.version>3.5.0</maven-resources-plugin.version>
         <build-helper-maven-plugin.version>3.9.0</build-helper-maven-plugin.version>
         <maven-shade-plugin.version>3.6.2</maven-shade-plugin.version>
@@ -78,11 +78,11 @@
         <pedantic-pom-enforcers.version>2.3.1</pedantic-pom-enforcers.version>
         <flatten-maven-plugin.version>1.10.1</flatten-maven-plugin.version>
         <jackson-dataformat-yaml.version>3.3.0</jackson-dataformat-yaml.version>
-        <maven-source-plugin.version>3.4.0</maven-source-plugin.version>
+        <maven-source-plugin.version>3.5.0</maven-source-plugin.version>
         <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
         <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
         <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
-        <japicmp-maven-plugin.version>0.28.0</japicmp-maven-plugin.version>
+        <japicmp-maven-plugin.version>1.0.0</japicmp-maven-plugin.version>
     </properties>
 
     <dependencyManagement>
